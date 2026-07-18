@@ -1,0 +1,19 @@
+{
+  "name": "SaySprint — Quick-fire Word Game",
+  "short_name": "SaySprint",
+  "description": "A fast, friendly team word-description game for phones.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f1e8",
+  "theme_color": "#f7f1e8",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

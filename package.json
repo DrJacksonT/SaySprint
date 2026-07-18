@@ -1,0 +1,14 @@
+{
+  "name": "saysprint",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A mobile-first, peer-to-peer team word game.",
+  "scripts": {
+    "test": "node --test",
+    "serve": "npx serve ."
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

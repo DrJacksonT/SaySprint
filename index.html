@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f7f1e8" />
+    <meta name="description" content="SaySprint is a fast, friendly team word game for phones." />
+    <meta property="og:title" content="SaySprint — the quick-fire word game" />
+    <meta property="og:description" content="Make a room, split into teams, and race to describe the words." />
+    <meta property="og:type" content="website" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://unpkg.com" />
+    <link rel="stylesheet" href="./styles.css" />
+    <title>SaySprint</title>
+  </head>
+  <body>
+    <div class="noise" aria-hidden="true"></div>
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="SaySprint home">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span>SaySprint</span>
+      </a>
+      <div class="top-actions">
+        <span id="connectionPill" class="connection-pill" hidden>Offline</span>
+        <button id="soundButton" class="icon-button" type="button" aria-label="Mute sounds" title="Mute sounds">
+          <span aria-hidden="true">♪</span>
+        </button>
+        <button id="helpButton" class="icon-button" type="button" aria-label="How to play" title="How to play">?</button>
+      </div>
+    </header>
+
+    <main id="app" class="app-shell" aria-live="polite">
+      <section id="homeView" class="view home-view">
+        <div class="hero-copy">
+          <p class="eyebrow">The quick-fire word game</p>
+          <h1>Describe it.<br /><em>Don’t say it.</em></h1>
+          <p class="lede">Split into teams, beat the clock, and get your friends shouting the right answer.</p>
+        </div>
+
+        <div class="home-card card">
+          <label for="playerName">What should we call you?</label>
+          <input id="playerName" class="text-input" type="text" maxlength="18" autocomplete="nickname" placeholder="Your name" />
+          <button id="createRoomButton" class="button button-primary button-large" type="button">
+            <span>Create a room</span><span aria-hidden="true">→</span>
+          </button>
+          <div class="or"><span>or join friends</span></div>
+          <div class="join-row">
+            <input id="roomCodeInput" class="text-input code-input" type="text" maxlength="4" inputmode="text" autocapitalize="characters" autocomplete="off" placeholder="ROOM" aria-label="Four letter room code" />
+            <button id="joinRoomButton" class="button button-secondary" type="button">Join</button>
+          </div>
+          <p id="homeError" class="form-error" role="alert"></p>
+        </div>
+
+        <div class="how-strip" aria-label="How it works">
+          <div><span>01</span><p>Make a room</p></div>
+          <div><span>02</span><p>Pick teams</p></div>
+          <div><span>03</span><p>Start shouting</p></div>
+        </div>
+      </section>
+
+      <section id="lobbyView" class="view" hidden>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Game lobby</p>
+            <h2>Gather the crew</h2>
+          </div>
+          <button id="leaveLobbyButton" class="text-button" type="button">Leave</button>
+        </div>
+
+        <div class="room-banner card">
+          <div>
+            <span class="tiny-label">Room code</span>
+            <button id="copyRoomCode" class="room-code" type="button" title="Copy room code">----</button>
+          </div>
+          <button id="shareRoomButton" class="button button-dark" type="button">Share invite</button>
+        </div>
+
+        <div id="teamGrid" class="team-grid"></div>
+
+        <div id="hostSettings" class="settings-card card" hidden>
+          <div class="setting-row">
+            <div><strong>Round time</strong><span>Seconds on the clock</span></div>
+            <div class="segmented" data-setting="roundSeconds">
+              <button type="button" data-value="30">30</button>
+              <button type="button" data-value="45">45</button>
+              <button type="button" data-value="60">60</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div><strong>Finish line</strong><span>Spaces needed to win</span></div>
+            <div class="segmented" data-setting="targetScore">
+              <button type="button" data-value="20">20</button>
+              <button type="button" data-value="30">30</button>
+              <button type="button" data-value="40">40</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sticky-action">
+          <p id="lobbyHint">Waiting for the host to start…</p>
+          <button id="startGameButton" class="button button-primary button-large" type="button" hidden>Start the game <span aria-hidden="true">→</span></button>
+        </div>
+      </section>
+
+      <section id="gameView" class="view" hidden>
+        <div class="game-header">
+          <div>
+            <span class="tiny-label">Room</span>
+            <strong id="gameRoomCode">----</strong>
+          </div>
+          <div id="turnBadge" class="turn-badge">Team 1’s turn</div>
+          <button id="gameMenuButton" class="icon-button" type="button" aria-label="Game menu">•••</button>
+        </div>
+
+        <div id="scoreRail" class="score-rail"></div>
+
+        <div id="boardCard" class="board-card card">
+          <div class="board-topline">
+            <span>Race track</span>
+            <span id="boardProgress">First to 30</span>
+          </div>
+          <div id="boardTrack" class="board-track" aria-label="Game board"></div>
+          <div class="category-key">
+            <span><i class="cat-people"></i>People</span>
+            <span><i class="cat-world"></i>World</span>
+            <span><i class="cat-things"></i>Things</span>
+            <span><i class="cat-nature"></i>Nature</span>
+            <span><i class="cat-actions"></i>Actions</span>
+            <span><i class="cat-wild"></i>Wild</span>
+          </div>
+        </div>
+
+        <div id="turnPanel" class="turn-panel card"></div>
+      </section>
+    </main>
+
+    <dialog id="helpDialog" class="modal">
+      <button class="modal-close" data-close-dialog type="button" aria-label="Close">×</button>
+      <p class="eyebrow">How to play</p>
+      <h2>Get your team to guess.</h2>
+      <ol class="rules-list">
+        <li><span>1</span><p>On your turn, describe the word on your phone without saying the word itself or any part of it.</p></li>
+        <li><span>2</span><p>Tap <strong>Got it</strong> for a correct answer or <strong>Skip</strong> to move on. Keep going until time runs out.</p></li>
+        <li><span>3</span><p>Your team moves one space for every correct answer. The first team over the finish line wins.</p></li>
+      </ol>
+      <div class="rule-note"><strong>Good to know</strong><p>Only the describer sees the word. Everyone else can follow the timer and score from their own phone.</p></div>
+    </dialog>
+
+    <dialog id="menuDialog" class="modal small-modal">
+      <button class="modal-close" data-close-dialog type="button" aria-label="Close">×</button>
+      <p class="eyebrow">Game menu</p>
+      <h2>Take a breather?</h2>
+      <button id="copyGameInvite" class="button button-secondary button-full" type="button">Share room invite</button>
+      <button id="restartGameButton" class="button button-secondary button-full host-only" type="button">Restart game</button>
+      <button id="endGameButton" class="button button-danger button-full host-only" type="button">End game</button>
+      <button id="leaveGameButton" class="text-button danger-text" type="button">Leave room</button>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
